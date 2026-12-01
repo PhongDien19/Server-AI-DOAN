@@ -45,6 +45,7 @@ const traCuuDiemChuan = require('../xuLy/truong/traCuuDiemChuan');
 const layTruongTheoMa = require('../xuLy/truong/layTruongTheoMa');
 const layThongKeDashboard = require('../xuLy/thongKe/layThongKeDashboard');
 const adminCtrl = require('../xuLy/quanTri/quanLyNoiDungAdmin');
+const hoiDapAI = require('../xuLy/ai/hoiDapHuongNghiep');
 
 // Xac thuc tai khoan
 router.post('/api/auth/register', dangKyTaiKhoan);
@@ -116,5 +117,8 @@ router.get('/api/prompts', verifyAdmin, adminCtrl.layDanhSachPrompt);
 router.post('/api/prompts', verifyAdmin, adminCtrl.taoPrompt);
 router.put('/api/prompts/:id', verifyAdmin, adminCtrl.capNhatPrompt);
 router.delete('/api/prompts/:id', verifyAdmin, adminCtrl.xoaPrompt);
+
+// Co van huong nghiep AI
+router.post('/api/ai/ask', checkAuth, hoiDapAI);
 
 module.exports = router;
