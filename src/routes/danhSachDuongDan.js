@@ -39,18 +39,12 @@ const capNhatCauHoi = require('../xuLy/cauHoi/capNhatCauHoi');
 const xoaCauHoi = require('../xuLy/cauHoi/xoaCauHoi');
 const layDanhSachNganh = require('../xuLy/nganh/layDanhSachNganh');
 const layNganhTheoMa = require('../xuLy/nganh/layNganhTheoMa');
-const layDanhSachNghe = require('../xuLy/nganh/layDanhSachNghe');
 const capNhatHoSoNganh = require('../xuLy/nganh/capNhatHoSoNganh');
-const { taoNganh, capNhatNganh } = require('../xuLy/nganh/quanLyNganh');
 const layDanhSachTruong = require('../xuLy/truong/layDanhSachTruong');
 const traCuuDiemChuan = require('../xuLy/truong/traCuuDiemChuan');
 const layTruongTheoMa = require('../xuLy/truong/layTruongTheoMa');
-<<<<<<< HEAD
 const layThongKeDashboard = require('../xuLy/thongKe/layThongKeDashboard');
 const adminCtrl = require('../xuLy/quanTri/quanLyNoiDungAdmin');
-=======
-const hoiDapHuongNghiep = require('../xuLy/ai/hoiDapHuongNghiep');
->>>>>>> 8c8b1e49baf45d03e05044d14a98b4e59101a5b3
 
 // Xac thuc tai khoan
 router.post('/api/auth/register', dangKyTaiKhoan);
@@ -91,26 +85,16 @@ router.delete('/api/questions/:id', verifyAdmin, xoaCauHoi);
 
 // Danh muc nganh va truong hoc
 router.get('/api/majors/', layDanhSachNganh);
-router.get('/api/careers/', layDanhSachNghe);
-router.post('/api/majors/', verifyAdmin, taoNganh);
-router.put('/api/majors/:id', verifyAdmin, capNhatNganh);
 router.put('/api/majors/:id/profile', verifyAdmin, capNhatHoSoNganh);
 router.get('/api/majors/:id', layNganhTheoMa);
 router.get('/api/schools/', layDanhSachTruong);
 router.get('/api/schools/admission-scores', traCuuDiemChuan);
 router.get('/api/schools/:id', layTruongTheoMa);
 
-<<<<<<< HEAD
-//Thong ke dashboard
+// Thong ke dashboard
 router.get('/api/dashboard/stats', verifyAdmin, layThongKeDashboard);
-=======
-// Tu van hoi dap huong nghiep bang AI.
-router.post('/api/ai/ask', checkAuth, hoiDapHuongNghiep);
 
->>>>>>> 8c8b1e49baf45d03e05044d14a98b4e59101a5b3
-module.exports = router;
-
-// Bo sung Them/Sua/Xoa cho Danh muc nganh (/api/majors)
+// Quan ly Danh muc nganh (Admin)
 router.post('/api/majors', verifyAdmin, adminCtrl.taoNganh);
 router.put('/api/majors/:id', verifyAdmin, adminCtrl.capNhatNganh);
 router.delete('/api/majors/:id', verifyAdmin, adminCtrl.xoaNganh);
@@ -132,3 +116,5 @@ router.get('/api/prompts', verifyAdmin, adminCtrl.layDanhSachPrompt);
 router.post('/api/prompts', verifyAdmin, adminCtrl.taoPrompt);
 router.put('/api/prompts/:id', verifyAdmin, adminCtrl.capNhatPrompt);
 router.delete('/api/prompts/:id', verifyAdmin, adminCtrl.xoaPrompt);
+
+module.exports = router;
