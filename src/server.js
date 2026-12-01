@@ -1,4 +1,5 @@
 require('dotenv').config();
+const { DataTypes } = require('sequelize');
 const app = require('./ungDung');
 const { sequelize } = require('./models/danhSachModel');
 const SeedService = require('./services/dichVuNapDuLieu');
@@ -20,6 +21,19 @@ const startServer = async () => {
 
     // Tạo các bảng còn thiếu theo những model trong src/models.
     await sequelize.sync();
+    const queryInterface = sequelize.getQueryInterface();
+    const assessmentColumns =
+      await queryInterface.describeTable('danhgia_phien');
+    if (!assessmentColumns.KhuVucMongMuon) {
+      await queryInterface.addColumn(
+        'danhgia_phien',
+        'KhuVucMongMuon',
+        {
+          type: DataTypes.STRING(20),
+          allowNull: true
+        }
+      );
+    }
     console.log('✓ Đã đồng bộ hóa toàn bộ các bảng dữ liệu thành công!');
 
     await SeedService.runAll();

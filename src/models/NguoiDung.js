@@ -27,13 +27,7 @@ const NguoiDung = sequelize.define('NguoiDung', {
   educationLevel: {
     type: DataTypes.STRING(100),
     allowNull: true,
-    field: 'educationLevel'
-  },
-  audience: {
-    type: DataTypes.STRING(20),
-    allowNull: true,
-    defaultValue: 'student', // 'student' (học sinh THPT) hoặc 'freshman' (sinh viên năm 1)
-    field: 'DoiTuong'
+    field: 'TrinhDoHocVan'
   },
   location: {
     type: DataTypes.STRING(100),

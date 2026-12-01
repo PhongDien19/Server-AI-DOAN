@@ -6,7 +6,7 @@ const router = express.Router();
 router.get('/', (req, res) => {
   res.json({
     success: true,
-    message: 'Server Quản lý Tài khoản đang hoạt động ổn định!'
+    message: 'Máy chủ hệ thống Trắc nghiệm Hướng nghiệp AI đang hoạt động ổn định!'
   });
 });
 
@@ -17,6 +17,7 @@ const taoTaiKhoan = require('../xuLy/taiKhoan/taoTaiKhoan');
 const capNhatTaiKhoan = require('../xuLy/taiKhoan/capNhatTaiKhoan');
 const xoaTaiKhoan = require('../xuLy/taiKhoan/xoaTaiKhoan');
 const doiTrangThaiTaiKhoan = require('../xuLy/taiKhoan/doiTrangThaiTaiKhoan');
+const layBaoCaoSuDung = require('../xuLy/taiKhoan/layBaoCaoSuDung');
 const dangKyTaiKhoan = require('../xuLy/xacThuc/dangKyTaiKhoan');
 const dangNhap = require('../xuLy/xacThuc/dangNhap');
 const layTaiKhoanHienTai = require('../xuLy/xacThuc/layTaiKhoanHienTai');
@@ -38,11 +39,18 @@ const capNhatCauHoi = require('../xuLy/cauHoi/capNhatCauHoi');
 const xoaCauHoi = require('../xuLy/cauHoi/xoaCauHoi');
 const layDanhSachNganh = require('../xuLy/nganh/layDanhSachNganh');
 const layNganhTheoMa = require('../xuLy/nganh/layNganhTheoMa');
+const layDanhSachNghe = require('../xuLy/nganh/layDanhSachNghe');
+const capNhatHoSoNganh = require('../xuLy/nganh/capNhatHoSoNganh');
+const { taoNganh, capNhatNganh } = require('../xuLy/nganh/quanLyNganh');
 const layDanhSachTruong = require('../xuLy/truong/layDanhSachTruong');
 const traCuuDiemChuan = require('../xuLy/truong/traCuuDiemChuan');
 const layTruongTheoMa = require('../xuLy/truong/layTruongTheoMa');
+<<<<<<< HEAD
 const layThongKeDashboard = require('../xuLy/thongKe/layThongKeDashboard');
 const adminCtrl = require('../xuLy/quanTri/quanLyNoiDungAdmin');
+=======
+const hoiDapHuongNghiep = require('../xuLy/ai/hoiDapHuongNghiep');
+>>>>>>> 8c8b1e49baf45d03e05044d14a98b4e59101a5b3
 
 // Xac thuc tai khoan
 router.post('/api/auth/register', dangKyTaiKhoan);
@@ -52,6 +60,7 @@ router.post('/api/auth/change-password', checkAuth, doiMatKhau);
 
 // Quan ly tai khoan
 router.get('/api/accounts/stats', verifyAdmin, layThongKeTaiKhoan);
+router.get('/api/admin/reports/usage', verifyAdmin, layBaoCaoSuDung);
 router.get('/api/accounts', verifyAdmin, layDanhSachTaiKhoan);
 router.get('/api/accounts/:id', verifyAdmin, layTaiKhoanTheoId);
 router.post('/api/accounts', verifyAdmin, taoTaiKhoan);
@@ -82,13 +91,23 @@ router.delete('/api/questions/:id', verifyAdmin, xoaCauHoi);
 
 // Danh muc nganh va truong hoc
 router.get('/api/majors/', layDanhSachNganh);
+router.get('/api/careers/', layDanhSachNghe);
+router.post('/api/majors/', verifyAdmin, taoNganh);
+router.put('/api/majors/:id', verifyAdmin, capNhatNganh);
+router.put('/api/majors/:id/profile', verifyAdmin, capNhatHoSoNganh);
 router.get('/api/majors/:id', layNganhTheoMa);
 router.get('/api/schools/', layDanhSachTruong);
 router.get('/api/schools/admission-scores', traCuuDiemChuan);
 router.get('/api/schools/:id', layTruongTheoMa);
 
+<<<<<<< HEAD
 //Thong ke dashboard
 router.get('/api/dashboard/stats', verifyAdmin, layThongKeDashboard);
+=======
+// Tu van hoi dap huong nghiep bang AI.
+router.post('/api/ai/ask', checkAuth, hoiDapHuongNghiep);
+
+>>>>>>> 8c8b1e49baf45d03e05044d14a98b4e59101a5b3
 module.exports = router;
 
 // Bo sung Them/Sua/Xoa cho Danh muc nganh (/api/majors)

@@ -17,11 +17,63 @@ const { SEED_QUESTIONS } = require('../data/duLieuMau');
 
 const THONG_TIN_PHAN_DANH_GIA = [
   { sectionType: 'profile', label: 'Năng lực học tập' },
-  { sectionType: 'personality', label: 'Tính cách MBTI' },
+  { sectionType: 'personality', label: 'Tính cách và xu hướng cá nhân' },
   { sectionType: 'holland', label: 'Sở thích Holland' },
   { sectionType: 'language', label: 'Ngoại ngữ' },
   { sectionType: 'career_opportunity', label: 'Cơ hội nghề nghiệp' }
 ];
+
+const GIAI_THICH_HOLLAND = {
+  R: {
+    englishName: 'Realistic',
+    name: 'Thực tế',
+    description: 'Ưa hoạt động thực hành, sử dụng công cụ hoặc thiết bị và giải quyết công việc cụ thể.'
+  },
+  I: {
+    englishName: 'Investigative',
+    name: 'Nghiên cứu',
+    description: 'Ưa tìm hiểu, quan sát, phân tích dữ liệu và giải quyết vấn đề.'
+  },
+  A: {
+    englishName: 'Artistic',
+    name: 'Nghệ thuật',
+    description: 'Ưa sáng tạo, biểu đạt ý tưởng và làm việc trong môi trường linh hoạt.'
+  },
+  S: {
+    englishName: 'Social',
+    name: 'Xã hội',
+    description: 'Ưa hỗ trợ, giảng dạy, chăm sóc và hợp tác với người khác.'
+  },
+  E: {
+    englishName: 'Enterprising',
+    name: 'Quản lý và thuyết phục',
+    description: 'Ưa khởi xướng, thuyết phục, dẫn dắt và hướng tới mục tiêu.'
+  },
+  C: {
+    englishName: 'Conventional',
+    name: 'Nghiệp vụ và quy củ',
+    description: 'Ưa tổ chức thông tin, làm việc với dữ liệu và tuân theo quy trình rõ ràng.'
+  }
+};
+
+const GIAI_THICH_CHIEU_TINH_CACH = {
+  EI: {
+    E: { name: 'Hướng ngoại', description: 'Thường lấy năng lượng từ tương tác và hoạt động với mọi người.' },
+    I: { name: 'Hướng nội', description: 'Thường thích suy ngẫm hoặc tập trung trong không gian yên tĩnh hơn.' }
+  },
+  SN: {
+    S: { name: 'Thiên về dữ kiện cụ thể', description: 'Thường chú ý thông tin thực tế và điều có thể quan sát.' },
+    N: { name: 'Thiên về trực giác và khả năng', description: 'Thường chú ý mẫu hình, ý nghĩa và những khả năng trong tương lai.' }
+  },
+  TF: {
+    T: { name: 'Thiên về phân tích logic', description: 'Thường cân nhắc tính nhất quán và tiêu chí khi đưa ra quyết định.' },
+    F: { name: 'Thiên về giá trị và con người', description: 'Thường cân nhắc giá trị cá nhân và ảnh hưởng của quyết định tới mọi người.' }
+  },
+  JP: {
+    J: { name: 'Thiên về kế hoạch', description: 'Thường thích mục tiêu, kế hoạch và cách làm có cấu trúc.' },
+    P: { name: 'Thiên về linh hoạt', description: 'Thường thích giữ lựa chọn mở và thích ứng khi có thông tin mới.' }
+  }
+};
 
 const danhSachNganhDaDuocGoiYDayDu = (ketQua, danhSachNganh) => {
   const nganhDaGoiY = Array.isArray(ketQua.recommendedMajors)
@@ -44,6 +96,31 @@ const taoThongTinDinhHuong = (assessment, sections, result) => {
     ? result.recommendedMajors
     : [];
   const primaryMajor = recommendedMajors[0] || null;
+  const hollandScores = result.hollandScores?.normalizedScores || {};
+  const hollandCode = result.hollandScores?.topCode || null;
+  const personalityType = result.personalityScores?.mbtiType || null;
+  const personalityDimensions = result.personalityScores?.dimensions || {};
+  const personalityAxes = ['EI', 'SN', 'TF', 'JP'].map((axis, index) => {
+    const typeCode = personalityType?.[index] || 'X';
+    const selected = personalityDimensions[axis]?.selected || typeCode;
+    const interpretation = GIAI_THICH_CHIEU_TINH_CACH[axis][selected];
+
+    return {
+      axis,
+      selected,
+      name: interpretation?.name || 'Chưa xác định rõ',
+      description: interpretation?.description || 'Bài đánh giá chưa cho thấy xu hướng rõ ràng ở chiều này.'
+    };
+  });
+  const personalityTypeDetails = personalityType && !personalityType.includes('X')
+    ? personalityAxes.map(axis => axis.name).join(' - ')
+    : 'Chưa xác định rõ';
+  const personalityProfile = personalityType && !personalityType.includes('X')
+    ? ScoringService.getPersonalityProfile(personalityType)
+    : {
+        name: 'Tính cách chưa thể xác định rõ',
+        description: 'Kết quả ở một hoặc nhiều chiều chưa chênh lệch đủ rõ. Hãy xem các xu hướng bên dưới thay vì đi đến kết luận cố định.'
+      };
 
   return {
     overview: {
@@ -68,10 +145,23 @@ const taoThongTinDinhHuong = (assessment, sections, result) => {
       };
     }),
     personalProfile: {
-      hollandCode: result.hollandScores?.topCode || null,
-      hollandScores: result.hollandScores?.normalizedScores || null,
-      personalityType: result.personalityScores?.mbtiType || null,
-      personalityDimensions: result.personalityScores?.dimensions || null,
+      hollandInterpretation: {
+        topTypes: Array.from(hollandCode || '')
+          .map(code => ({
+            ...GIAI_THICH_HOLLAND[code]
+          }))
+          .filter(type => type.englishName),
+        dimensions: Object.entries(GIAI_THICH_HOLLAND).map(([code, interpretation]) => ({
+          ...interpretation,
+          score: hollandScores[code] ?? null
+        })),
+        methodNote: 'Mô hình sở thích nghề nghiệp mô tả nhóm xu hướng nổi trội để tham khảo, không giới hạn ngành nghề người làm bài có thể lựa chọn.'
+      },
+      personalityInterpretation: {
+        name: personalityProfile.name,
+        description: personalityProfile.description,
+        methodNote: 'Tính cách được mô tả bằng tên xu hướng để dễ hiểu; kết quả chỉ mang tính tham khảo và không phải chẩn đoán tâm lý.'
+      },
       personalityClarityScore: result.personalityScores?.clarityScore ?? null
     },
     strengths: result.strengths || [],
@@ -91,7 +181,8 @@ const AssessmentService = {
     audience = 'student', // 'student' (THPT) hoặc 'freshman' (SV năm 1)
     targetMajorId = null,
     certaintyLevel = null,
-    targetReason = null
+    targetReason = null,
+    preferredRegion = null
   }) {
     const assessmentId = `asm_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
 
@@ -103,6 +194,7 @@ const AssessmentService = {
       flow,
       audience,
       targetMajorId,
+      preferredRegion,
       certaintyLevel: certaintyLevel ? parseInt(certaintyLevel, 10) : null,
       targetReason,
       currentSection: initialSection,
@@ -155,6 +247,7 @@ const AssessmentService = {
         return matchSec && matchAud;
       });
     }
+    questions = questions.filter(question => question.id !== 'PROF_REGION_01');
 
     const profile = assessment.userId
       ? await NguoiDung.findOne({ where: { userId: assessment.userId } })
@@ -403,7 +496,6 @@ const AssessmentService = {
     });
 
     assessment.trustScore = numericScore;
-    assessment.trustFeedback = feedbackText;
     if (suggestedSection) {
       assessment.currentSection = suggestedSection;
       assessment.status = 'in_progress';
@@ -489,12 +581,20 @@ const AssessmentService = {
     }
 
     for (const fit of majorFitList) {
-      fit.suggestedSchools = (scoresByMajor.get(String(fit.majorId)) || [])
+      const majorSchools = scoresByMajor.get(String(fit.majorId)) || [];
+      const preferredSchools = assessment.preferredRegion
+        ? majorSchools.filter(
+            score => score.University?.region === assessment.preferredRegion
+          )
+        : majorSchools;
+
+      fit.suggestedSchools = preferredSchools
         .slice(0, 5)
         .map(as => ({
-          universityId: as.universityId,
-          universityName: as.TruongDaiHoc?.name || as.universityId,
-          region: as.TruongDaiHoc?.region || 'Toàn quốc',
+          universityName: as.University?.name || as.universityId,
+          universityFullName: as.University?.name || as.universityId,
+          universityWebsite: as.University?.website || null,
+          region: as.University?.region || 'Toàn quốc',
           cutoffScore: as.cutoffScore,
           scoreScale: as.scoreScale,
           admissionMethod: as.admissionMethod,
@@ -538,6 +638,7 @@ const AssessmentService = {
           strengths: primaryFit.strengths,
           improvementAreas: primaryFit.improvementAreas,
           mbtiType: pDetails.mbtiType,
+          personalityName: pDetails.personalityName,
           hollandCode: hDetails.topCode
         })
       : 'Hiện chưa có dữ liệu ngành để tạo lời khuyên cá nhân hóa.';

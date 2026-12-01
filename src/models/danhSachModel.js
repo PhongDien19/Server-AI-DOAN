@@ -13,10 +13,14 @@ const Nganh = require('./Nganh');
 const HoSoNganh = require('./HoSoNganh');
 const TruongDaiHoc = require('./TruongDaiHoc');
 const DiemChuan = require('./DiemChuan');
+<<<<<<< HEAD
 const PhienBanChamDiem = require('./PhienBanChamDiem');
 const NgheNghiep = require('./NgheNghiep');
 const DuLieuThiTruong = require('./DuLieuThiTruong');
 const Prompt = require('./Prompt');
+=======
+const TruyVan = require('./TruyVan');
+>>>>>>> 8c8b1e49baf45d03e05044d14a98b4e59101a5b3
 
 // hasOne: một tài khoản có một hồ sơ; belongsTo: hồ sơ thuộc về tài khoản đó.
 TaiKhoan.hasOne(NguoiDung, {
@@ -130,5 +134,5 @@ module.exports = {
   HoSoNganh,
   TruongDaiHoc,
   DiemChuan,
-  PhienBanChamDiem
+  TruyVan
 };

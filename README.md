@@ -26,11 +26,11 @@ Hệ thống được thiết kế theo 4 trụ cột kỹ thuật nhằm đảm
    - Gồm 4 bài test: Tính cách 4 chiều (24 câu *forced-choice*), Holland RIASEC (18 câu *likert 1-5*), Ngoại ngữ (8 câu), Cơ hội việc làm (5 câu - chỉ SV năm 1).
    - Cơ chế **Trust Check** tự động đề xuất hướng giải quyết khi người dùng chưa tin kết quả.
 2. **Thuật toán tất định & Phiên bản hóa:**
-   - Backend cung cấp ngân hàng câu hỏi chuẩn và chấm điểm theo thuật toán có phiên bản (`PhienBanChamDiem v1.0.0`). DeepSeek chỉ cá nhân hóa cách diễn đạt câu hỏi, không thay đổi ID, lựa chọn hay quy tắc chấm; nếu AI không khả dụng hoặc trả dữ liệu không hợp lệ, server dùng câu hỏi gốc.
+   - Backend cung cấp ngân hàng câu hỏi chuẩn; phiên bản thuật toán được lưu cùng từng kết quả (`PhienBanCham`). DeepSeek chỉ cá nhân hóa cách diễn đạt câu hỏi, không thay đổi ID, lựa chọn hay quy tắc chấm; nếu AI không khả dụng hoặc trả dữ liệu không hợp lệ, server dùng câu hỏi gốc.
    - Chuẩn hóa toàn bộ thành phần về thang 0 – 100 và tự động tái phân bổ trọng số khi thiếu dữ liệu (ví dụ: học sinh THPT không có phần việc làm).
 3. **Dữ liệu chuẩn hóa:**
    - 10 ngành đào tạo trọng điểm kèm **Hồ sơ năng lực ngành (`MajorProfiles`)** chi tiết.
-   - 30 trường đại học đại diện 3 miền Bắc – Trung – Nam.
+   - 30 trường đại học đại diện 3 miền Bắc – Trung – Nam; API dùng trường `name` làm tên hiển thị đầy đủ và `code` riêng cho mã tuyển sinh.
    - Bảng điểm chuẩn riêng biệt (`AdmissionScores`) theo năm và phương thức xét tuyển; dữ liệu mẫu được lưu trong `database.sql`.
 4. **Bảo mật & Quản lý người dùng:**
    - Xác thực JWT Token (Bearer), mã hóa mật khẩu Bcrypt.
@@ -64,7 +64,6 @@ Server-AI-DOAN/
 │   │   ├── HoSoNganh.js            # Hồ sơ năng lực ngành
 │   │   ├── TruongDaiHoc.js         # Danh mục trường đại học
 │   │   ├── DiemChuan.js            # Điểm chuẩn tuyển sinh
-│   │   └── PhienBanChamDiem.js     # Phiên bản thuật toán chấm điểm
 │   │
 │   ├── services/                   # Dịch vụ dùng chung
 │   │   ├── dichVuChamDiem.js       # Thuật toán chấm điểm
@@ -328,6 +327,22 @@ Request body tùy chọn:
 | `GET` | `/api/accounts` | Admin | Danh sách tài khoản người dùng (phân trang, tìm kiếm) |
 | `GET` | `/api/profile/:userId` | Public / Token | Xem hồ sơ cá nhân |
 | `PUT` | `/api/profile/:userId` | Token | Cập nhật hồ sơ cá nhân |
+
+---
+
+### 6.6. Tư vấn AI, dữ liệu nghề nghiệp & báo cáo quản trị
+| Method | URL | Quyền | Mô tả |
+| :--- | :--- | :---: | :--- |
+| `POST` | `/api/ai/ask` | Bearer Token | Hỏi đáp hướng nghiệp; gửi `{ "question": "..." }`, AI dùng tối đa 3 ngành gợi ý gần nhất nếu có |
+| `GET` | `/api/careers?search=&category=&page=&limit=` | Public | Tìm nghề theo tên, ngành, kỹ năng, yêu cầu môn học hoặc thông tin triển vọng |
+| `POST` | `/api/majors` | Admin | Tạo ngành đào tạo (`id`, `name`, `category`, tùy chọn `description`) |
+| `PUT` | `/api/majors/:id` | Admin | Cập nhật tên, nhóm ngành hoặc mô tả |
+| `PUT` | `/api/majors/:id/profile` | Admin | Cập nhật hồ sơ Holland/MBTI, kỹ năng, nghề nghiệp, yêu cầu và triển vọng việc làm |
+| `GET` | `/api/admin/reports/usage` | Admin | Báo cáo 30 ngày: người dùng, bài đánh giá, lượt tra cứu theo ngày/loại và từ khóa phổ biến |
+
+Từ khóa tra cứu ngành, trường và nghề được lưu không kèm mã người dùng để tổng hợp xu hướng. Q&A yêu cầu cấu hình `DEEPSEEK_API_KEY`; API trả lỗi 503 nếu AI chưa được cấu hình.
+
+Kết quả bài đánh giá cung cấp thêm `personalProfile.hollandInterpretation` để giải nghĩa sáu nhóm RIASEC (Realistic, Investigative, Artistic, Social, Enterprising, Conventional), và `personalProfile.personalityInterpretation` để giải nghĩa bốn chiều E/I, S/N, T/F, J/P. Đây là xu hướng tham khảo, không phải chẩn đoán tâm lý hoặc giới hạn lựa chọn ngành.
 
 ---
 
