@@ -41,6 +41,8 @@ const layNganhTheoMa = require('../xuLy/nganh/layNganhTheoMa');
 const layDanhSachTruong = require('../xuLy/truong/layDanhSachTruong');
 const traCuuDiemChuan = require('../xuLy/truong/traCuuDiemChuan');
 const layTruongTheoMa = require('../xuLy/truong/layTruongTheoMa');
+const layThongKeDashboard = require('../xuLy/thongKe/layThongKeDashboard');
+const adminCtrl = require('../xuLy/quanTri/quanLyNoiDungAdmin');
 
 // Xac thuc tai khoan
 router.post('/api/auth/register', dangKyTaiKhoan);
@@ -85,4 +87,29 @@ router.get('/api/schools/', layDanhSachTruong);
 router.get('/api/schools/admission-scores', traCuuDiemChuan);
 router.get('/api/schools/:id', layTruongTheoMa);
 
+//Thong ke dashboard
+router.get('/api/dashboard/stats', verifyAdmin, layThongKeDashboard);
 module.exports = router;
+
+// Bo sung Them/Sua/Xoa cho Danh muc nganh (/api/majors)
+router.post('/api/majors', verifyAdmin, adminCtrl.taoNganh);
+router.put('/api/majors/:id', verifyAdmin, adminCtrl.capNhatNganh);
+router.delete('/api/majors/:id', verifyAdmin, adminCtrl.xoaNganh);
+
+// Quan ly Nghe nghiep
+router.get('/api/careers', verifyAdmin, adminCtrl.layDanhSachNghe);
+router.post('/api/careers', verifyAdmin, adminCtrl.taoNghe);
+router.put('/api/careers/:id', verifyAdmin, adminCtrl.capNhatNghe);
+router.delete('/api/careers/:id', verifyAdmin, adminCtrl.xoaNghe);
+
+// Quan ly Du lieu thi truong
+router.get('/api/market-data', verifyAdmin, adminCtrl.layDuLieuThiTruong);
+router.post('/api/market-data', verifyAdmin, adminCtrl.taoDuLieuThiTruong);
+router.put('/api/market-data/:id', verifyAdmin, adminCtrl.capNhatDuLieuThiTruong);
+router.delete('/api/market-data/:id', verifyAdmin, adminCtrl.xoaDuLieuThiTruong);
+
+// Quan ly Prompt
+router.get('/api/prompts', verifyAdmin, adminCtrl.layDanhSachPrompt);
+router.post('/api/prompts', verifyAdmin, adminCtrl.taoPrompt);
+router.put('/api/prompts/:id', verifyAdmin, adminCtrl.capNhatPrompt);
+router.delete('/api/prompts/:id', verifyAdmin, adminCtrl.xoaPrompt);

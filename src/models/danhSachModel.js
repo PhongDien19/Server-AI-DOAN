@@ -14,6 +14,9 @@ const HoSoNganh = require('./HoSoNganh');
 const TruongDaiHoc = require('./TruongDaiHoc');
 const DiemChuan = require('./DiemChuan');
 const PhienBanChamDiem = require('./PhienBanChamDiem');
+const NgheNghiep = require('./NgheNghiep');
+const DuLieuThiTruong = require('./DuLieuThiTruong');
+const Prompt = require('./Prompt');
 
 // hasOne: một tài khoản có một hồ sơ; belongsTo: hồ sơ thuộc về tài khoản đó.
 TaiKhoan.hasOne(NguoiDung, {
