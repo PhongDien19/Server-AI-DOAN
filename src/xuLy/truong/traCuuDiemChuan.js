@@ -23,7 +23,11 @@ const traCuuDiemChuan = async (req, res) => {
     return res.status(200).json({
       success: true,
       total: scores.length,
-      admissionScores: scores
+      admissionScores: scores.map(score => ({
+        ...score.toJSON(),
+        universityFullName: score.TruongDaiHoc?.name || score.universityId,
+        majorFullName: score.Nganh?.name || score.majorId
+      }))
     });
   } catch (error) {
     console.error('Lỗi getAdmissionScores:', error);

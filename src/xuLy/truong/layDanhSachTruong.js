@@ -27,7 +27,11 @@ const layDanhSachTruong = async (req, res) => {
     return res.status(200).json({
       success: true,
       total: schools.length,
-      schools
+      schools: schools.map(school => ({
+        ...school.toJSON(),
+        fullName: school.name,
+        admissionCode: school.code
+      }))
     });
   } catch (error) {
     console.error('Lỗi getSchools:', error);

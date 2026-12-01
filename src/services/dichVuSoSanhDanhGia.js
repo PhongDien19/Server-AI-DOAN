@@ -1,3 +1,5 @@
+const ScoringService = require('./dichVuChamDiem');
+
 const CHANGE_THRESHOLD = 5;
 const SHORT_INTERVAL_DAYS = 3;
 const HOLLAND_TYPES = ['R', 'I', 'A', 'S', 'E', 'C'];
@@ -213,7 +215,8 @@ const compareAssessments = ({
   if (hollandChanged === null || personalityChanged === null) {
     stability = 'Chưa đủ dữ liệu để nhận xét mức ổn định về sở thích và tính cách.';
   } else if (!hollandChanged && !personalityChanged) {
-    stability = `Mã Holland ${currentHollandCode} và MBTI ${currentPersonalityType} giữ nguyên; sở thích và tính cách có vẻ khá ổn định qua hai lần làm.`;
+    const currentPersonalityName = ScoringService.getPersonalityProfile(currentPersonalityType).name;
+    stability = `Nhóm sở thích và tính cách ${currentPersonalityName} giữ nguyên qua hai lần làm; kết quả có vẻ khá ổn định.`;
   } else {
     const observations = [];
     if (hollandChanged) {
@@ -222,9 +225,11 @@ const compareAssessments = ({
       observations.push(`Mã Holland ${currentHollandCode} giữ nguyên.`);
     }
     if (personalityChanged) {
-      observations.push(`MBTI đổi từ ${previousPersonalityType} sang ${currentPersonalityType}${changedDimensions.length ? ` (${changedDimensions.map(item => `${item.dimension}: ${item.from} → ${item.to}`).join(', ')})` : ''}.`);
+      const previousName = ScoringService.getPersonalityProfile(previousPersonalityType).name;
+      const currentName = ScoringService.getPersonalityProfile(currentPersonalityType).name;
+      observations.push(`Tính cách thay đổi từ ${previousName} sang ${currentName}.`);
     } else {
-      observations.push(`MBTI ${currentPersonalityType} giữ nguyên.`);
+      observations.push(`Tính cách ${ScoringService.getPersonalityProfile(currentPersonalityType).name} giữ nguyên.`);
     }
     stability = observations.join(' ');
   }
@@ -294,8 +299,12 @@ const compareAssessments = ({
       scores: hollandScores
     },
     personality: {
-      previousType: previousPersonalityType,
-      currentType: currentPersonalityType,
+      previousName: previousPersonalityType
+        ? ScoringService.getPersonalityProfile(previousPersonalityType).name
+        : null,
+      currentName: currentPersonalityType
+        ? ScoringService.getPersonalityProfile(currentPersonalityType).name
+        : null,
       changed: personalityChanged,
       changedDimensions
     },

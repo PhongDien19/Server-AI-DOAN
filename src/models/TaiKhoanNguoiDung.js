@@ -53,16 +53,17 @@ const TaiKhoan = sequelize.define('TaiKhoan', {
   tokenTest: {
     type: DataTypes.INTEGER,
     defaultValue: 3,
-    field: 'TokenTest'
+    field: 'SoLuongTokenTracNghiem'
   },
   tokenCount: {
     type: DataTypes.INTEGER,
     defaultValue: 3,
-    field: 'TokenChat'
+    field: 'SoLuongTokenChat'
   },
   lastLoginAt: {
     type: DataTypes.DATE,
     allowNull: true,
+    field: 'LanDangNhapCuoi'
   }
 }, {
   tableName: 'taikhoan',

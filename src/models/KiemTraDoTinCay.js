@@ -7,7 +7,7 @@ const KiemTraDoTinCay = sequelize.define('KiemTraDoTinCay', {
     type: DataTypes.INTEGER,
     autoIncrement: true,
     primaryKey: true,
-    field: 'MaTrust'
+    field: 'MaKiemTraTinCay'
   },
   assessmentId: {
     type: DataTypes.STRING(50),

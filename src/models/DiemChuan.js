@@ -51,11 +51,6 @@ const DiemChuan = sequelize.define('DiemChuan', {
     type: DataTypes.STRING(255),
     allowNull: true,
     field: 'NguonXacMinh'
-  },
-  verifiedAt: {
-    type: DataTypes.DATE,
-    allowNull: true,
-    field: 'NgayXacMinh'
   }
 }, {
   tableName: 'danhmuc_diemchuan',

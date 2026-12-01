@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const apiRoutes = require('./routes/danhSachDuongDan');
+const { TruyVan } = require('./models/danhSachModel');
 
 const app = express();
 
@@ -24,6 +25,28 @@ app.use(cors());
 // Cho phép đọc dữ liệu JSON và dữ liệu từ form gửi lên.
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use((req, res, next) => {
+  if (req.method !== 'GET') return next();
+
+  const category = req.path.startsWith('/api/majors')
+    ? 'major'
+    : req.path.startsWith('/api/careers')
+      ? 'career'
+      : req.path.startsWith('/api/schools')
+        ? 'school'
+        : null;
+  const rawKeyword = req.query.search ||
+    (category === 'career' ? req.query.q : null);
+  const keyword = typeof rawKeyword === 'string'
+    ? rawKeyword.trim().toLocaleLowerCase('vi').slice(0, 100)
+    : '';
+  if (category && keyword) {
+    TruyVan.create({ category, keyword })
+      .catch(error => console.error('Lỗi ghi nhận xu hướng tra cứu:', error));
+  }
+  next();
+});
 
 app.use(apiRoutes);
 

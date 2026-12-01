@@ -18,13 +18,18 @@ const PhienDanhGia = sequelize.define('PhienDanhGia', {
     type: DataTypes.STRING(20),
     allowNull: false,
     defaultValue: 'main', // 'main' (luồng khám phá) hoặc 'flow_b' (đã có ngành mục tiêu)
-    field: 'LuongTest'
+    field: 'LuongTracNghiem'
   },
   audience: {
     type: DataTypes.STRING(20),
     allowNull: false,
     defaultValue: 'student', // 'student' (THPT) hoặc 'freshman' (sinh viên năm 1)
     field: 'DoiTuong'
+  },
+  preferredRegion: {
+    type: DataTypes.STRING(20),
+    allowNull: true,
+    field: 'KhuVucMongMuon'
   },
   targetMajorId: {
     type: DataTypes.STRING(50),
@@ -75,10 +80,15 @@ const PhienDanhGia = sequelize.define('PhienDanhGia', {
     allowNull: true,
     field: 'DiemTinTuong' // 1 - 5 sao
   },
-  trustFeedback: {
-    type: DataTypes.TEXT,
-    allowNull: true,
-    field: 'PhanHoiTinTuong'
+  createdAt: {
+    type: DataTypes.DATE,
+    allowNull: false,
+    field: 'NgayTao'
+  },
+  updatedAt: {
+    type: DataTypes.DATE,
+    allowNull: false,
+    field: 'NgayCapNhat'
   }
 }, {
   tableName: 'danhgia_phien',

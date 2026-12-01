@@ -2,8 +2,7 @@ const bcrypt = require('bcrypt');
 const {
   TaiKhoan,
   NguoiDung,
-  CauHoi,
-  PhienBanChamDiem
+  CauHoi
 } = require('../models/danhSachModel');
 const { SEED_QUESTIONS } = require('../data/duLieuMau');
 
@@ -63,49 +62,10 @@ const SeedService = {
   },
 
   /**
-   * Khởi tạo phiên bản thuật toán chấm điểm
-   */
-  async seedScoringVersion() {
-    try {
-      const existing = await PhienBanChamDiem.findOne({ where: { version: 'v1.0.0' } });
-      if (!existing) {
-        await PhienBanChamDiem.create({
-          version: 'v1.0.0',
-          name: 'Phiên bản thuật toán trắc nghiệm chuẩn v1.0 (Luồng chính 40/30/10/10/10, Luồng B 40/20/15/15/10)',
-          mainFlowWeights: {
-            holland: 0.40,
-            personality: 0.30,
-            profile: 0.10,
-            language: 0.10,
-            career: 0.10
-          },
-          flowBWeights: {
-            holland: 0.40,
-            personality: 0.20,
-            profile: 0.15,
-            language: 0.15,
-            career: 0.10
-          },
-          flowBThresholds: {
-            veryFit: 75,
-            fit: 55,
-            partialFit: 40
-          },
-          isActive: true
-        });
-        console.log('✓ [Seed] Đã khởi tạo phiên bản chấm điểm v1.0.0 thành công!');
-      }
-    } catch (e) {
-      console.warn('[Seed] Lỗi nạp phiên bản thuật toán:', e.message);
-    }
-  },
-
-  /**
    * Chạy toàn bộ quá trình Seed dữ liệu khởi tạo
    */
   async runAll() {
     await SeedService.seedDefaultAdmin();
-    await SeedService.seedScoringVersion();
     await SeedService.seedQuestions();
   }
 };

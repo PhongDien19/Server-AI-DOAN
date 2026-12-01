@@ -6,8 +6,34 @@
  * - Tự động tái phân bổ trọng số khi thiếu dữ liệu (ví dụ học sinh THPT không có phần việc làm)
  */
 
+const PERSONALITY_PROFILES = {
+  ISTJ: { name: 'Người thực tế đáng tin cậy', description: 'Có trách nhiệm, coi trọng trật tự và hành động dựa trên kinh nghiệm thực tế.' },
+  ISFJ: { name: 'Người bảo vệ tận tâm', description: 'Chu đáo, kiên nhẫn và quan tâm đến sự an tâm của người khác.' },
+  INFJ: { name: 'Người thấu hiểu và định hướng', description: 'Thấu cảm, có tầm nhìn sâu sắc và thích hướng dẫn mọi người phát triển.' },
+  INTJ: { name: 'Người tư duy chiến lược', description: 'Độc lập, có kế hoạch dài hạn và tập trung giải quyết vấn đề bằng tư duy logic.' },
+  ISTP: { name: 'Người thực hành linh hoạt', description: 'Bình tĩnh, thích khám phá cách hoạt động của sự vật và giải quyết vấn đề thực tế.' },
+  ISFP: { name: 'Người nghệ sĩ tận tâm', description: 'Nhẹ nhàng, sáng tạo và tập trung mang lại giá trị qua trải nghiệm cụ thể.' },
+  INFP: { name: 'Người lý tưởng hóa và đồng cảm', description: 'Giàu trí tưởng tượng, coi trọng giá trị cá nhân và mong muốn tạo ra điều ý nghĩa.' },
+  INTP: { name: 'Người phân tích tò mò', description: 'Độc lập suy nghĩ, thích tìm quy luật và hiểu sâu bản chất vấn đề.' },
+  ESTP: { name: 'Người năng động thực tế', description: 'Nhanh nhạy, thích hành động và ứng phó tốt trong tình huống thực tế.' },
+  ESFP: { name: 'Người biểu đạt vui vẻ', description: 'Hòa đồng, nhiệt tình và thích mang lại trải nghiệm tích cực cho mọi người.' },
+  ENFP: { name: 'Người truyền cảm hứng', description: 'Nhiệt huyết, sáng tạo và dễ kết nối ý tưởng mới với con người.' },
+  ENTP: { name: 'Người khởi xướng đổi mới', description: 'Tò mò, linh hoạt và thích thách thức giả định để tìm hướng mới.' },
+  ESTJ: { name: 'Người lãnh đạo tổ chức', description: 'Quyết đoán, thực tế và giỏi xây dựng quy trình để đạt mục tiêu.' },
+  ESFJ: { name: 'Người hỗ trợ kết nối', description: 'Nhiệt tình, trách nhiệm và chú trọng sự hòa thuận trong cộng đồng.' },
+  ENFJ: { name: 'Người dẫn dắt truyền cảm hứng', description: 'Quan tâm đến con người, có khả năng truyền động lực và định hướng tập thể.' },
+  ENTJ: { name: 'Người lãnh đạo chiến lược', description: 'Tự tin, định hướng kết quả và giỏi tổ chức con người cùng tài nguyên.' }
+};
+
 // Mỗi hàm nhận câu trả lời và trả về điểm đã tính.
 const ScoringService = {
+  getPersonalityProfile(type) {
+    return PERSONALITY_PROFILES[type] || {
+      name: 'Tính cách đang cần thêm dữ liệu',
+      description: 'Kết quả chưa đủ rõ ở một hoặc nhiều chiều. Hãy xem lại các câu trả lời và làm lại bài khi cần.'
+    };
+  },
+
   /**
    * Chấm điểm bài tính cách 4 chiều rút gọn (24 câu forced-choice)
    * Mỗi chiều có 6 câu. Bên nào >= 4 thì chọn cực đó. Hòa 3-3 ghi nhận "chưa rõ" (X).
@@ -50,6 +76,7 @@ const ScoringService = {
     const jp = resolveDimension('J', 'P');
 
     const mbtiType = `${ei.selected}${sn.selected}${tf.selected}${jp.selected}`;
+    const personalityProfile = this.getPersonalityProfile(mbtiType);
     const unclearCount = [ei, sn, tf, jp].filter(d => d.isUnclear).length;
 
     // Tính điểm chuẩn hóa độ rõ nét tính cách (0 - 100)
@@ -58,6 +85,8 @@ const ScoringService = {
 
     return {
       mbtiType,
+      personalityName: personalityProfile.name,
+      personalityDescription: personalityProfile.description,
       dimensions: {
         EI: ei,
         SN: sn,
@@ -323,7 +352,8 @@ const ScoringService = {
     const improvementAreas = [];
 
     if (hollandFitScore >= 75) strengths.push('Sở thích nghề nghiệp (Holland) hoàn toàn tương thích');
-    if (personalityFitScore >= 75) strengths.push(`Đặc điểm tính cách (${userMbti}) phát huy tối đa trong ngành này`);
+    const personalityProfile = this.getPersonalityProfile(userMbti);
+    if (personalityFitScore >= 75) strengths.push(`Tính cách ${personalityProfile.name.toLocaleLowerCase('vi')} phát huy tốt trong ngành này`);
     if (languageFitScore >= 70) strengths.push('Năng lực ngoại ngữ đáp ứng tốt chuẩn đầu ra và tài liệu');
     if (profileFitScore >= 75) strengths.push('Nền tảng môn học và tư duy giải quyết vấn đề vững chắc');
 

@@ -143,12 +143,6 @@ const HoSoNganh = sequelize.define('HoSoNganh', {
       this.setDataValue('jobOutlook', typeof val === 'string' ? val : JSON.stringify(val || {}));
     }
   },
-  version: {
-    type: DataTypes.STRING(20),
-    allowNull: false,
-    defaultValue: '1.0.0',
-    field: 'PhienBan'
-  }
 }, {
   tableName: 'danhmuc_hoso_nganh',
   timestamps: false

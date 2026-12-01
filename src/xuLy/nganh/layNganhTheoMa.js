@@ -23,8 +23,7 @@ const layNganhTheoMa = async (req, res) => {
       success: true,
       major,
       admissionScores: admissionScores.map(as => ({
-        universityId: as.universityId,
-        universityName: as.TruongDaiHoc?.name || as.universityId,
+        universityFullName: as.TruongDaiHoc?.name || as.universityId,
         region: as.TruongDaiHoc?.region || 'Toàn quốc',
         cutoffScore: as.cutoffScore,
         scoreScale: as.scoreScale,

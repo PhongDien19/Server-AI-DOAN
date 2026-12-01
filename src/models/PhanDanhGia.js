@@ -7,7 +7,7 @@ const PhanDanhGia = sequelize.define('PhanDanhGia', {
     type: DataTypes.INTEGER,
     autoIncrement: true,
     primaryKey: true,
-    field: 'MaSection'
+    field: 'MaThanhPhan'
   },
   assessmentId: {
     type: DataTypes.STRING(50),
@@ -17,7 +17,7 @@ const PhanDanhGia = sequelize.define('PhanDanhGia', {
   sectionType: {
     type: DataTypes.STRING(30),
     allowNull: false,
-    field: 'LoaiSection' // 'profile', 'personality', 'holland', 'language', 'career_opportunity', 'trust_check'
+    field: 'LoaiThanhPhan' // 'profile', 'personality', 'holland', 'language', 'career_opportunity', 'trust_check'
   },
   score: {
     type: DataTypes.FLOAT,

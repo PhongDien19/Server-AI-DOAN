@@ -22,7 +22,7 @@ const CauTraLoiDanhGia = sequelize.define('CauTraLoiDanhGia', {
   section: {
     type: DataTypes.STRING(30),
     allowNull: false,
-    field: 'PhanTest'
+    field: 'PhanTracNghiem'
   },
   userAnswer: {
     type: DataTypes.TEXT,

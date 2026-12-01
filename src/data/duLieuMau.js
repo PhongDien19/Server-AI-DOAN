@@ -766,20 +766,6 @@ const SEED_QUESTIONS = [
     orderIndex: 58
   },
   {
-    id: 'PROF_REGION_01',
-    section: 'profile',
-    audience: 'all',
-    type: 'single_choice',
-    text: 'Khu vực bạn mong muốn theo học đại học nhất:',
-    options: [
-      { id: 'Bac', text: 'Miền Bắc (Hà Nội và các tỉnh phía Bắc)', value: 'Bac' },
-      { id: 'Trung', text: 'Miền Trung (Đà Nẵng, Huế, Quy Nhơn, Nha Trang...)', value: 'Trung' },
-      { id: 'Nam', text: 'Miền Nam (TP. Hồ Chí Minh, Cần Thơ, Bình Dương...)', value: 'Nam' }
-    ],
-    scoring: { dimension: 'preferred_region', weight: 1 },
-    orderIndex: 59
-  },
-  {
     id: 'PROF_STATUS_01',
     section: 'profile',
     audience: 'all',

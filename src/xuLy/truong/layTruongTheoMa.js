@@ -27,7 +27,11 @@ const layTruongTheoMa = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      school
+      school: {
+        ...school.toJSON(),
+        fullName: school.name,
+        admissionCode: school.code
+      }
     });
   } catch (error) {
     console.error('Lỗi getSchoolById:', error);
