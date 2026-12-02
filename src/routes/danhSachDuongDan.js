@@ -46,6 +46,8 @@ const layTruongTheoMa = require('../xuLy/truong/layTruongTheoMa');
 const layThongKeDashboard = require('../xuLy/thongKe/layThongKeDashboard');
 const adminCtrl = require('../xuLy/quanTri/quanLyNoiDungAdmin');
 const hoiDapAI = require('../xuLy/ai/hoiDapHuongNghiep');
+const { taoNganh, capNhatNganh } = require('../xuLy/nganh/quanLyNganh');
+const layDanhSachNghe = require('../xuLy/nganh/layDanhSachNghe');
 
 // Xac thuc tai khoan
 router.post('/api/auth/register', dangKyTaiKhoan);
@@ -96,8 +98,10 @@ router.get('/api/schools/:id', layTruongTheoMa);
 router.get('/api/dashboard/stats', verifyAdmin, layThongKeDashboard);
 
 // Quan ly Danh muc nganh (Admin)
-router.post('/api/majors', verifyAdmin, adminCtrl.taoNganh);
-router.put('/api/majors/:id', verifyAdmin, adminCtrl.capNhatNganh);
+router.post('/api/majors', verifyAdmin, taoNganh);
+router.put('/api/majors/:id', verifyAdmin, capNhatNganh);
+//router.post('/api/majors', verifyAdmin, adminCtrl.taoNganh);
+//router.put('/api/majors/:id', verifyAdmin, adminCtrl.capNhatNganh);
 router.delete('/api/majors/:id', verifyAdmin, adminCtrl.xoaNganh);
 
 // Quan ly Nghe nghiep
@@ -105,6 +109,7 @@ router.get('/api/careers', verifyAdmin, adminCtrl.layDanhSachNghe);
 router.post('/api/careers', verifyAdmin, adminCtrl.taoNghe);
 router.put('/api/careers/:id', verifyAdmin, adminCtrl.capNhatNghe);
 router.delete('/api/careers/:id', verifyAdmin, adminCtrl.xoaNghe);
+router.get('/api/careers/explore', layDanhSachNghe);
 
 // Quan ly Du lieu thi truong
 router.get('/api/market-data', verifyAdmin, adminCtrl.layDuLieuThiTruong);
