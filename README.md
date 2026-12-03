@@ -162,6 +162,66 @@ Trong đó:
 
 > 💡 **Quy tắc tái phân bổ:** Khi đối tượng là học sinh THPT (không có bài test Cơ hội việc làm), 10% trọng số của thành phần này được tự động chia đều theo tỷ lệ phần trăm cho 4 thành phần còn lại, bảo đảm tổng trọng số luôn bằng 100%.
 
+### 4.3. Chấm điểm và quy đổi Holland RIASEC
+
+Bài Holland trong hệ thống gồm 18 câu hỏi dạng Likert 1–5, chia đều 3 câu cho mỗi nhóm sở thích: **R** (Realistic – thực tế), **I** (Investigative – nghiên cứu), **A** (Artistic – nghệ thuật), **S** (Social – xã hội), **E** (Enterprising – quản lý/kinh doanh), **C** (Conventional – nghiệp vụ/quy củ). Mỗi câu được gán trước vào một nhóm và có trọng số 1; lựa chọn của người làm bài đóng góp trực tiếp vào nhóm đó.
+
+Với nhóm \(d \in \{R,I,A,S,E,C\}\), điểm thô và điểm quy đổi được tính như sau:
+
+$$
+Raw_d = \sum_{j=1}^{3} x_{d,j}, \qquad
+Score_d = round\left(\frac{Raw_d}{3 \times 5} \times 100\right)
+$$
+
+Trong đó \(x_{d,j}\) là câu trả lời từ 1 đến 5. Ví dụ, nếu ba câu nhóm R có điểm 4, 3, 5 thì \(Raw_R=12\), \(Score_R=80\). Điểm chuẩn hóa của từng nhóm được lưu trong khoảng 0–100 theo công thức của chương trình; với đủ ba câu hợp lệ, điểm thực tế nằm từ 20 đến 100 vì lựa chọn thấp nhất là 1, không phải 0.
+
+Hệ thống sắp xếp sáu nhóm theo điểm giảm dần. Ba nhóm đứng đầu tạo thành mã Holland ba chữ cái (ví dụ `RIA`); cả sáu điểm vẫn được trả về để thể hiện hồ sơ sở thích đa chiều. Mã ba chữ cái chỉ là tóm tắt các xu hướng nổi trội, không phải nhãn loại trừ các nhóm còn lại. Nếu điểm bằng nhau, mã phụ thuộc vào thứ tự nhóm ban đầu trong chương trình (`R, I, A, S, E, C`); hiện chưa có quy tắc xử lý hòa riêng. Điểm thành phần Holland của một phiên là trung bình sáu điểm đã chuẩn hóa:
+
+$$
+Average_{RIASEC} = round\left(\frac{Score_R+Score_I+Score_A+Score_S+Score_E+Score_C}{6}\right)
+$$
+
+Điểm trung bình này dùng để mô tả phần đánh giá; khi so độ phù hợp với từng ngành, thuật toán tiếp tục so sánh toàn bộ vector sáu chiều với hồ sơ Holland của ngành. Hồ sơ ngành hiện lưu từng chiều theo thang 0–10, được nhân 10 để đưa về thang 0–100. Điểm tương thích Holland được tính bằng khoảng cách tuyệt đối trung bình:
+
+$$
+HollandFit = clamp_{[0,100]}\left(round\left(100 - 0.8 \times
+\frac{\sum_{d}|Score_d - 10 \times MajorProfile_d|}{6}\right)\right)
+$$
+
+Ví dụ, hồ sơ ngành sau quy đổi là `[60,100,40,30,50,70]`, còn người làm bài đạt `[80,80,40,50,60,40]`. Tổng độ lệch tuyệt đối là 100, độ lệch trung bình là 16.67, do đó điểm tương thích Holland là khoảng 87/100. Đây là điểm tương đồng theo quy tắc của ứng dụng, không phải xác suất thành công hay kết luận phù hợp tuyệt đối.
+
+### 4.4. Chấm phần tính cách hiện tại và phân biệt với Big Five
+
+**Phần tính cách đang triển khai không phải Big Five.** Ngân hàng hiện có 24 câu lựa chọn bắt buộc (forced-choice), chia thành 6 câu cho mỗi cặp xu hướng: E/I, S/N, T/F và J/P. Mỗi đáp án đóng góp một phiếu cho một cực. Với từng cặp, hệ thống chọn cực có ít nhất 4 phiếu; nếu không cực nào đạt 4 thì đánh dấu `X` (chưa rõ). Vì vậy, khi bài đủ 6 câu, trường hợp hòa 3–3 được ghi nhận là `X`; nếu thiếu câu trả lời, các trường hợp chưa đủ 4 phiếu cũng có thể thành `X`, không chỉ riêng hòa 3–3.
+
+Bốn ký tự được ghép thành mã xu hướng, chẳng hạn `ISTJ` hoặc `EXTP`. Độ rõ của kết quả được tính riêng, không phải điểm tốt/xấu hay mức độ phù hợp:
+
+$$
+Clarity = round\left(
+\frac{|E-I|+|S-N|+|T-F|+|J-P|}{24}\times100
+\right)
+$$
+
+Mỗi hiệu số có tối đa 6 điểm nên tổng tối đa là 24. Khi có ít nhất một chiều chưa rõ, kết quả bật cờ đề xuất/điều hướng sang phần Holland để bổ sung góc nhìn sở thích nghề nghiệp. Trong so khớp hồ sơ ngành, mã bốn chiều được so với danh sách `personalityFit`: khớp chính xác được 95 điểm; nếu không, điểm dựa trên số ký tự trùng tốt nhất (3 chiều: 80, 2 chiều: 65, còn lại: 50). Ký tự `X` không được tính là ký tự trùng. Đây là quy tắc heuristic của hệ thống.
+
+**Big Five (OCEAN) là mô hình năm đặc điểm khác**, gồm Openness (cởi mở với trải nghiệm), Conscientiousness (tận tâm), Extraversion (hướng ngoại), Agreeableness (dễ chịu/hợp tác) và Neuroticism (nhạy cảm cảm xúc). Mã nguồn hiện chưa có bộ câu hỏi, hàm chấm điểm, điểm OCEAN hay hồ sơ ngành Big Five; trường `personalityScores` hiện lưu kết quả của bài bốn chiều nói trên. Do đó báo cáo không xem kết quả hiện tại là điểm Big Five.
+
+Nếu mở rộng sang Big Five, có thể áp dụng quy trình sau sau khi xây dựng/thẩm định bộ câu hỏi riêng: mỗi phát biểu dùng thang Likert thống nhất; câu đảo chiều được quy đổi theo \(x'=(L+1)-x\) (với thang 1–5 là \(6-x\)); mỗi câu được ánh xạ tới đúng một đặc điểm; tính trung bình các câu hợp lệ trong từng đặc điểm. Có thể chuẩn hóa trung bình \(M_t\) về thang 0–100 theo:
+
+$$
+BigFive_t = round\left(\frac{M_t-1}{5-1}\times100\right)
+$$
+
+Trong đó \(t\) là một trong năm đặc điểm. Phải quy định trước cách xử lý câu bỏ trống, câu đảo chiều và số câu tối thiểu cho từng đặc điểm. Điểm nên được diễn giải như các phổ liên tục, không tự gán ngưỡng “cao/thấp” nếu chưa có chuẩn tham chiếu phù hợp. Công thức trên là **đề xuất cho phiên bản mở rộng**, chưa được triển khai và không thay thế việc chọn/thẩm định công cụ đo lường phù hợp.
+
+### 4.5. Tính điểm phù hợp tổng hợp và vai trò AI
+
+Với mỗi ngành, điểm cuối là tổng có trọng số của Holland Fit, Personality Fit, điểm hồ sơ/năng lực, ngoại ngữ và cơ hội việc làm. Trọng số theo luồng và đối tượng được trình bày ở mục 4.2; nếu thành phần việc làm không áp dụng cho học sinh THPT, trọng số các thành phần còn lại được chuẩn hóa lại để tổng bằng 1. Kết quả được làm tròn về số nguyên và phân thành các mức phù hợp để hỗ trợ tham khảo.
+
+Các phép đếm, chuẩn hóa và so khớp được thực hiện bởi `ScoringService` trên server, không do mô hình AI quyết định. AI chỉ có thể cá nhân hóa cách diễn đạt câu hỏi; mã câu hỏi, lựa chọn và quy tắc tính điểm vẫn lấy từ ngân hàng câu hỏi chuẩn. Cùng câu trả lời, dữ liệu hồ sơ ngành và phiên bản thuật toán sẽ cho cùng kết quả. Kết quả là công cụ hỗ trợ tự khám phá, không phải chẩn đoán tâm lý, kết luận tuyển dụng hay quyết định thay người dùng.
+
+> **Giới hạn chuyên môn:** Các công thức mô tả chính xác logic hiện tại của phần mềm. Điều đó không tự chứng minh bộ câu hỏi đã đạt độ tin cậy/giá trị đo lường tâm lý. Muốn khẳng định mức độ “khoa học” của thang đo, cần dùng bộ câu hỏi có cơ sở phù hợp, thử nghiệm với nhóm người dùng đại diện và đánh giá độ tin cậy, giá trị đo lường; mọi ngưỡng diễn giải cần có căn cứ và được công bố rõ.
+
 ---
 
 ## 5. Dữ liệu Nền tảng (Seed Data)
